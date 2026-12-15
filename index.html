@@ -76,4 +76,21 @@ function setup(formId,endpoint){Q(formId).addEventListener('submit',async e=>{e.
 setup('#guestForm','guests');setup('#foodForm','contributions');
 render();refresh();setInterval(refresh,30000);
 fetch('https://reveillon-2027.knowingcrow2.chatgpt.site/api/playlist',{cache:'no-store'}).then(r=>r.json()).then(({url})=>{const link=new URL(url);if(link.origin+link.pathname==='https://open.spotify.com/playlist/0AzA8Qx4l7fNIuf5AT6zo7'&&link.searchParams.has('pt')){const a=document.getElementById('spotifyJoin');a.href=link.href;document.getElementById('spotifyMenu').href=link.href;a.textContent='Participar no Spotify'}}).catch(()=>{});
+
+// Open the native Spotify app on mobile when no collaborative invitation has loaded.
+// Keep the official HTTPS invitation intact when available.
+for (const id of ['spotifyMenu','spotifyJoin']) {
+  const a=document.getElementById(id);
+  a.addEventListener('click', function(e) {
+    if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const destination=new URL(this.href);
+    if (destination.origin !== 'https://open.spotify.com' || destination.searchParams.has('pt')) return;
+    e.preventDefault();
+    let timer;
+    const stop=()=>{if(document.hidden){clearTimeout(timer);document.removeEventListener('visibilitychange',stop)}};
+    document.addEventListener('visibilitychange',stop);
+    timer=setTimeout(()=>{document.removeEventListener('visibilitychange',stop);if(!document.hidden)window.location.href=destination.href},1300);
+    window.location.href='spotify:playlist:0AzA8Qx4l7fNIuf5AT6zo7';
+  });
+}
 </script></body></html>
